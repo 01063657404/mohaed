@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>اختبار تجريبي - مسابقة معلم مساعد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:#0B3D2E;
+    --board-dark:#082C21;
+    --paper:#FBF3E1;
+    --paper-line:#E4D8B8;
+    --ink:#1C2541;
+    --ink-soft:#4A4E63;
+    --gold:#C99A2E;
+    --gold-deep:#8C6A1B;
+    --good:#2E7D4F;
+    --good-bg:#E3F1E6;
+    --bad:#B23A3A;
+    --bad-bg:#FBE7E5;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--board);font-family:'Cairo',sans-serif;color:var(--ink);}
+  .wrap{max-width:820px;margin:0 auto;padding:32px 20px 40px;}
+  .masthead{text-align:center;color:var(--paper);padding:18px 10px 26px;border-bottom:2px dashed rgba(251,243,225,.25);margin-bottom:26px;}
+  .masthead .eyebrow{font-size:13px;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+  .masthead h1{font-family:'Aref Ruqaa',serif;font-size:34px;margin:8px 0 6px;font-weight:700;}
+  .masthead p{font-size:14px;color:rgba(251,243,225,.75);margin:0;line-height:1.8;}
+  .stage{background:var(--paper);border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35);position:relative;overflow:hidden;}
+  .stage::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(var(--paper-line) 0 1px, transparent 1px 38px);background-position:0 92px;pointer-events:none;opacity:.55;}
+  .stage-inner{position:relative;padding:28px 30px 34px;}
+  .progressbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .progressbar .lbl{font-size:13px;color:var(--ink-soft);}
+  .track{flex:1;height:6px;background:#E4D8B8;border-radius:99px;margin:0 14px;overflow:hidden;}
+  .fill{height:100%;background:var(--gold);width:0%;transition:width .3s ease;}
+  .cat-tag{display:inline-block;background:var(--board);color:var(--gold);font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;margin-bottom:14px;}
+  .qtext{font-size:19px;font-weight:700;line-height:1.75;margin:0 0 18px;}
+  .qtext .num{font-family:'Aref Ruqaa',serif;color:var(--gold-deep);margin-left:8px;}
+  .choices{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .choice{text-align:right;background:#fff;border:1.5px solid var(--paper-line);border-radius:8px;padding:12px 16px;font-family:'Cairo',sans-serif;font-size:15.5px;color:var(--ink);cursor:pointer;transition:.15s;}
+  .choice:hover{border-color:var(--gold);}
+  .choice.selected{border-color:var(--gold);background:#FDF6E6;}
+  .choice.correct{border-color:var(--good);background:var(--good-bg);color:var(--good);font-weight:700;}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);font-weight:700;}
+  .choice:disabled{cursor:default;}
+  .explain{display:none;background:#F4EEDA;border-right:4px solid var(--gold);padding:12px 16px;border-radius:4px;font-size:14.5px;line-height:1.85;color:var(--ink-soft);margin-bottom:12px;}
+  .explain.show{display:block;}
+  .detail{display:none;background:#fff;border:1.5px dashed var(--gold);padding:14px 16px;border-radius:4px;font-size:14.5px;line-height:1.95;color:var(--ink);margin-bottom:16px;white-space:pre-line;}
+  .detail.show{display:block;}
+  .btn-detail{background:transparent;border:1.5px solid var(--gold-deep);color:var(--gold-deep);font-family:'Cairo',sans-serif;font-weight:700;font-size:13.5px;border-radius:8px;padding:8px 16px;cursor:pointer;margin-bottom:16px;display:none;}
+  .btn-detail.show{display:inline-block;}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{font-family:'Cairo',sans-serif;font-weight:700;font-size:14.5px;border:none;border-radius:8px;padding:11px 22px;cursor:pointer;}
+  .btn-primary{background:var(--board);color:var(--paper);}
+  .btn-primary:hover{background:var(--board-dark);}
+  .btn-primary:disabled{opacity:.4;cursor:default;}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--paper-line);}
+  .pageno{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:22px;}
+  .result{text-align:center;padding:10px 6px;}
+  .stamp{width:150px;height:150px;border-radius:50%;border:5px solid var(--gold);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:6px auto 22px;transform:rotate(-6deg);}
+  .stamp .pct{font-family:'Aref Ruqaa',serif;font-size:42px;font-weight:700;line-height:1;}
+  .stamp .of{font-size:12px;margin-top:4px;}
+  .breakdown{text-align:right;max-width:420px;margin:0 auto 22px;}
+  .brow{display:flex;justify-content:space-between;font-size:14.5px;padding:9px 0;border-bottom:1px dashed var(--paper-line);}
+  .brow b{color:var(--ink);}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  .credit{text-align:center;color:rgba(251,243,225,.85);font-size:13px;line-height:2.1;margin-top:26px;padding-top:18px;border-top:1px dashed rgba(251,243,225,.25);}
+  .credit .names{font-family:'Aref Ruqaa',serif;font-size:17px;color:var(--gold);font-weight:700;}
+  .credit a{color:var(--paper);text-decoration:none;border-bottom:1px dotted var(--gold);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div class="eyebrow">تجميعة مراجعة - التنظيم والإدارة</div>
+    <h1>اختبار تجريبي لمسابقة معلم مساعد</h1>
+    <p>أسئلة مبنية على استرجاعات المتقدمين، بأرقام وصياغات جديدة للتدريب على نفس الأفكار.</p>
+  </div>
+
+  <div class="stage">
+    <div class="stage-inner">
+      <h2 class="sr-only">اختبار تفاعلي متعدد الاختيارات لمراجعة مسابقة معلم مساعد</h2>
+
+      <div id="quizArea">
+        <div class="progressbar">
+          <span class="lbl" id="progLbl">سؤال 1 من 1</span>
+          <div class="track"><div class="fill" id="progFill"></div></div>
+          <span class="lbl" id="scoreLbl">0 صحيح</span>
+        </div>
+
+        <div class="cat-tag" id="catTag">عام</div>
+        <p class="qtext"><span class="num" id="qNum">1.</span><span id="qText"></span></p>
+        <div class="choices" id="choicesBox"></div>
+        <div class="explain" id="explainBox"></div>
+        <button class="btn-detail" id="detailBtn">شرح مفصل</button>
+        <div class="detail" id="detailBox"></div>
+
+        <div class="row">
+          <button class="btn btn-ghost" id="skipBtn">تخطّي</button>
+          <button class="btn btn-primary" id="nextBtn" disabled>التالي</button>
+        </div>
+      </div>
+
+      <div id="resultArea" style="display:none;">
+        <div class="result">
+          <div class="stamp"><span class="pct" id="finalPct">0%</span><span class="of">النتيجة النهائية</span></div>
+          <div class="breakdown" id="breakdownBox"></div>
+          <button class="btn btn-primary" id="retryBtn">إعادة المحاولة</button>
+        </div>
+      </div>
+
+      <div class="pageno" id="pageNo"></div>
+    </div>
+  </div>
+
+  <div class="credit">
+    إعداد<br>
+    <span class="names">مستر محمد سيد &nbsp;-&nbsp; مس نورهان إبراهيم</span><br>
+    للتواصل واتساب: <a href="https://wa.me/201505191893" target="_blank" rel="noopener">01505191893</a>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+
+{cat:"إحصاء", q:"ما المتوسط الحسابي للأعداد: 6، 8، 10، 14؟", choices:["8","9.5","10","11"], a:1,
+ ex:"مجموع الأعداد 6+8+10+14=38، وعددهم 4، فالمتوسط = 38÷4 = 9.5.",
+ dex:"القانون: المتوسط الحسابي = مجموع القيم ÷ عددها.\nالخطوة 1: نجمع القيم: 6+8+10+14 = 38.\nالخطوة 2: نعد كم قيمة عندنا: 4 قيم.\nالخطوة 3: نقسم المجموع على العدد: 38 ÷ 4 = 9.5.\nالإجابة: 9.5."},
+
+{cat:"إحصاء", q:"ما المتوسط الحسابي للأعداد: 5، 7، 9، 15؟", choices:["8","9","10","36"], a:1,
+ ex:"مجموع الأعداد = 36، وعددهم 4، فالمتوسط = 36÷4 = 9.",
+ dex:"القانون: المتوسط = مجموع القيم ÷ عددها.\n5+7+9+15 = 36.\nعدد القيم = 4.\n36 ÷ 4 = 9.\nالإجابة: 9."},
+
+{cat:"إحصاء", q:"ما المدى (الفرق بين أعلى قيمة وأقل قيمة) للأعداد: 7، 12، 21، 38، 45؟", choices:["31","38","45","7"], a:1,
+ ex:"المدى = أعلى قيمة - أقل قيمة = 45 - 7 = 38.",
+ dex:"القانون: المدى = أكبر قيمة في البيانات - أصغر قيمة فيها.\nنرتب القيم أو نحدد أكبرها وأصغرها مباشرة: أكبر قيمة = 45، أصغر قيمة = 7.\n45 - 7 = 38.\nالإجابة: 38."},
+
+{cat:"إحصاء", q:"ما المدى للأعداد: 6، 14، 19، 25، 3؟", choices:["19","22","25","6"], a:1,
+ ex:"المدى = 25 - 3 = 22.",
+ dex:"أكبر قيمة = 25، أصغر قيمة = 3.\nالمدى = 25 - 3 = 22.\nالإجابة: 22."},
+
+{cat:"إحصاء", q:"مجموع 6 أعداد يساوي 492. ما متوسطها الحسابي؟", choices:["72","82","86","98"], a:1,
+ ex:"المتوسط = مجموع القيم ÷ عددها = 492 ÷ 6 = 82.",
+ dex:"القانون: المتوسط = مجموع القيم ÷ عددها.\nهنا المجموع معطى مباشرة = 492، وعدد القيم = 6.\n492 ÷ 6 = 82.\nالإجابة: 82."},
+
+{cat:"حساب", q:"إذا كان متوسط أعمار ثلاثة أشخاص 15 عامًا، وكانت النسبة بينهم 3 : 5 : 7، فما عمر الأصغر؟", choices:["7","9","12","15"], a:1,
+ ex:"مجموع القيم = 15×3=45. مجموع الأجزاء = 3+5+7=15. قيمة الجزء = 45÷15=3. عمر الأصغر = 3×3=9.",
+ dex:"الخطوة 1: نستنتج مجموع الأعمار من المتوسط: المتوسط × العدد = 15 × 3 = 45.\nالخطوة 2: نجمع أجزاء النسبة: 3+5+7 = 15 جزءًا.\nالخطوة 3: نوجد قيمة الجزء الواحد: 45 ÷ 15 = 3.\nالخطوة 4: عمر الأصغر يقابل أصغر رقم في النسبة وهو 3 أجزاء: 3 × 3 = 9.\nالإجابة: 9 سنوات."},
+
+{cat:"حساب", q:"ترك رجل 2250 جنيهًا لثلاثة من أولاده بنسبة 2 : 3 : 5، فما نصيب الأصغر؟", choices:["225","350","450","900"], a:2,
+ ex:"مجموع الأجزاء = 2+3+5=10. قيمة الجزء = 2250÷10=225. نصيب الأصغر (جزءان) = 225×2=450.",
+ dex:"الخطوة 1: نجمع أجزاء النسبة: 2+3+5 = 10 أجزاء.\nالخطوة 2: نوجد قيمة الجزء الواحد: 2250 ÷ 10 = 225 جنيهًا.\nالخطوة 3: نصيب الأصغر يقابل أصغر رقم في النسبة وهو 2، إذن نصيبه = 2 × 225 = 450 جنيهًا.\nالإجابة: 450 جنيهًا."},
+
+{cat:"حساب", q:"في مثلث قائم الزاوية، كانت النسبة بين زاويتيه الحادتين 7 : 11، فما قياس الزاوية الأصغر؟", choices:["30°","31.5°","35°","40°"], a:2,
+ ex:"مجموع الزاويتين الحادتين = 90°. مجموع الأجزاء = 7+11=18. قيمة الجزء = 90÷18=5. الزاوية الأصغر = 5×7=35°.",
+ dex:"القاعدة: في المثلث القائم الزاوية، مجموع الزاويتين الحادتين الأخريين = 90° (لأن مجموع زوايا المثلث 180° وإحداها 90°).\nمجموع أجزاء النسبة = 7+11 = 18.\nقيمة الجزء = 90 ÷ 18 = 5.\nالزاوية الأصغر تقابل الرقم الأصغر في النسبة وهو 7: 7 × 5 = 35°.\nالإجابة: 35°."},
+
+{cat:"حساب", q:"في مثلث قائم الزاوية، كانت النسبة بين زاويتيه الحادتين 3 : 7، فما قياس الزاوية الأصغر؟", choices:["18°","27°","30°","63°"], a:1,
+ ex:"مجموع الأجزاء = 3+7=10. قيمة الجزء = 90÷10=9. الزاوية الأصغر = 9×3=27°.",
+ dex:"مجموع الزاويتين الحادتين = 90°.\nمجموع الأجزاء = 3+7 = 10.\nقيمة الجزء = 90 ÷ 10 = 9.\nالزاوية الأصغر = 3 × 9 = 27°.\nالإجابة: 27°."},
+
+{cat:"حساب", q:"25% من 1000 تساوي 50% من أي عدد؟", choices:["250","500","2000","125"], a:1,
+ ex:"25% من 1000 = 250. والمطلوب عدد نسبة 50% منه تساوي 250، إذن العدد = 250÷0.5 = 500.",
+ dex:"الخطوة 1: نحسب 25% من 1000: 1000 × 25/100 = 250.\nالخطوة 2: نبحث عن عدد نسبة 50% منه = 250.\nإذا كان س هو العدد المطلوب: س × 50/100 = 250.\nس = 250 ÷ 0.5 = 500.\nالإجابة: 500."},
+
+{cat:"حساب", q:"باع تاجر بضاعة بمبلغ 21260 جنيهًا وكان مكسبه 10%، فما ثمن شراء البضاعة تقريبًا؟", choices:["18000","19134","19327","21000"], a:2,
+ ex:"ثمن الشراء = ثمن البيع × (100 ÷ 110) = 21260 × 100 ÷ 110 ≈ 19327.",
+ dex:"إذا كان ثمن الشراء يمثل 100%، وربح التاجر 10%، فإن ثمن البيع يمثل 100%+10% = 110%.\nإذن: ثمن الشراء ÷ 100 = ثمن البيع ÷ 110.\nثمن الشراء = ثمن البيع × 100 ÷ 110 = 21260 × 100 ÷ 110 ≈ 19327.3.\nالإجابة الأقرب: 19327."},
+
+{cat:"حساب", q:"باع تاجر بضاعة بمبلغ 27500 جنيهًا وكان مكسبه 10%، فما ثمن شراء البضاعة؟", choices:["24750","25000","25500","27000"], a:1,
+ ex:"ثمن الشراء = 27500 × 100 ÷ 110 = 25000.",
+ dex:"ثمن البيع يمثل 110% من ثمن الشراء (100% أصل + 10% ربح).\nثمن الشراء = ثمن البيع × 100 ÷ 110 = 27500 × 100 ÷ 110 = 25000.\nللتأكد: 25000 + 10% من 25000 (=2500) = 27500. صحيح.\nالإجابة: 25000."},
+
+{cat:"حساب", q:"اكتب العدد التالي بالأرقام: سبعون ألفًا ومائتان وعشرة", choices:["70210","70021","702100","70012"], a:0,
+ ex:"سبعون ألفًا = 70000، ومائتان وعشرة = 210، فيكون العدد 70210.",
+ dex:"نفكك العبارة: سبعون ألفًا = 70000.\nمائتان وعشرة = 200 + 10 = 210.\nنجمعهما: 70000 + 210 = 70210.\nالإجابة: 70210."},
+
+{cat:"حساب", q:"اكتب العدد التالي بالأرقام: خمسة وأربعون ألفًا وثلاثمائة وستة", choices:["45306","45360","453006","45036"], a:0,
+ ex:"خمسة وأربعون ألفًا = 45000، وثلاثمائة وستة = 306، فيكون العدد 45306.",
+ dex:"خمسة وأربعون ألفًا = 45000.\nثلاثمائة وستة = 300 + 6 = 306.\n45000 + 306 = 45306.\nالإجابة: 45306."},
+
+{cat:"حساب", q:"كم عدد الأعداد الأولية الواقعة بين 20 و50؟", choices:["6","7","8","9"], a:1,
+ ex:"الأعداد الأولية بين 20 و50 هي: 23، 29، 31، 37، 41، 43، 47 = 7 أعداد.",
+ dex:"العدد الأولي هو عدد أكبر من 1 وليس له قاسم سوى نفسه والواحد الصحيح.\nنفحص الأعداد بين 20 و50 واحدًا واحدًا ونستبعد كل عدد قابل للقسمة على عدد آخر غير نفسه والواحد:\n23 (أولي)، 29 (أولي)، 31 (أولي)، 37 (أولي)، 41 (أولي)، 43 (أولي)، 47 (أولي).\nمجموعها 7 أعداد.\nالإجابة: 7."},
+
+{cat:"حساب", q:"ما مجموع الأعداد الأولية الأصغر من 20؟", choices:["58","69","77","81"], a:2,
+ ex:"الأعداد الأولية الأصغر من 20: 2،3،5،7،11،13،17،19، ومجموعها = 77.",
+ dex:"نحصر الأعداد الأولية الأصغر من 20: 2، 3، 5، 7، 11، 13، 17، 19.\nنجمعها: 2+3=5، +5=10، +7=17، +11=28، +13=41، +17=58، +19=77.\nالإجابة: 77."},
+
+{cat:"هندسة", q:"قاعدة المكعب تكون على شكل:", choices:["مستطيل","مربع","دائرة","مثلث"], a:1,
+ ex:"جميع أوجه المكعب مربعات متطابقة، ومنها القاعدة.",
+ dex:"المكعب مجسم له 6 أوجه، وكل وجه فيه مربع متطابق مع باقي الأوجه، وجميع أضلاعه متساوية الطول.\nولذلك أي وجه نعتبره قاعدة يكون مربعًا.\nالإجابة: مربع."},
+
+{cat:"هندسة", q:"ما حجم مكعب طول ضلعه 5 سم؟", choices:["25 سم³","75 سم³","100 سم³","125 سم³"], a:3,
+ ex:"حجم المكعب = طول الضلع³ = 5×5×5 = 125 سم³.",
+ dex:"قانون حجم المكعب = (طول الضلع)³ = طول الضلع × طول الضلع × طول الضلع.\n5 × 5 = 25، ثم 25 × 5 = 125.\nالإجابة: 125 سم³."},
+
+{cat:"هندسة", q:"ما حجم أسطوانة نصف قطر قاعدتها 3 سم وارتفاعها 7 سم؟ (π ≈ 22/7)", choices:["132 سم³","162 سم³","198 سم³","231 سم³"], a:2,
+ ex:"حجم الأسطوانة = π × نق² × الارتفاع = 22/7 × 9 × 7 = 198 سم³ تقريبًا.",
+ dex:"قانون حجم الأسطوانة = π × (نصف القطر)² × الارتفاع.\nنصف القطر² = 3 × 3 = 9.\nنضرب: π × 9 × 7، ونستخدم π ≈ 22/7 لتسهيل الحساب مع الارتفاع 7 فيلغي المقام: 22/7 × 9 × 7 = 22 × 9 = 198.\nالإجابة: 198 سم³."},
+
+{cat:"نحو", q:"\"المهندسون ______ المباني\" - اختر الصياغة الصحيحة نحويًا:", choices:["يشيدون","يشيدوا","يشيد"], a:0,
+ ex:"الفعل من الأفعال الخمسة (يشيدون)، وهو مضارع مرفوع لتجرده من الناصب والجازم، فيُرفع بثبوت النون.",
+ dex:"الأفعال الخمسة هي كل فعل مضارع اتصلت به ألف اثنين أو واو جماعة أو ياء مخاطبة.\n(يشيدون) فعل مضارع متصل بواو الجماعة، فهو من الأفعال الخمسة.\nلا يوجد في الجملة أداة نصب (مثل لن، كي) ولا أداة جزم (مثل لم، لا الناهية)، فيبقى الفعل مرفوعًا.\nعلامة رفع الأفعال الخمسة هي ثبوت النون في آخرها، فتكون الصيغة الصحيحة: يشيدون.\n(يشيدوا) تُستخدم في حالة النصب أو الجزم بعد حذف النون، و(يشيد) مفرد لا يناسب فاعلًا جمعًا (المهندسون)."},
+
+{cat:"نحو", q:"في جملة \"حضر الطلابُ مبكرين\"، تُعرب كلمة (الطلاب):", choices:["فاعل مرفوع","مفعول به منصوب","مضاف إليه مجرور"], a:0,
+ ex:"(الطلاب) فاعل للفعل (حضر) وعلامة رفعه الضمة، فهو مرفوع.",
+ dex:"الفاعل هو من قام بالفعل أو اتصف به، ويأتي بعد الفعل مباشرة غالبًا.\nهنا الفعل (حضر) والذي قام بالحضور هو (الطلاب)، فهو الفاعل.\nالفاعل دائمًا مرفوع، وعلامة رفعه هنا الضمة الظاهرة لأنه اسم مفرد (من حيث الإعراب) غير مثنى ولا جمع مذكر سالم.\nالإجابة: فاعل مرفوع."},
+
+{cat:"نحو", q:"في جملة \"قرأتُ صفحاتِ الكتابِ\"، تُعرب كلمة (الكتابِ):", choices:["فاعل مرفوع","مفعول به منصوب","مضاف إليه مجرور"], a:2,
+ ex:"(الكتاب) مضاف إليه لكلمة (صفحات) وعلامة جره الكسرة، فهو مجرور.",
+ dex:"المضاف إليه هو الاسم الذي يأتي بعد المضاف مباشرة ويكمل معناه، وهو دائمًا مجرور.\nهنا (صفحاتِ) مضاف، و(الكتابِ) مضاف إليه لأنه يوضح صفحات من؟ صفحات الكتاب.\nعلامة جر المضاف إليه هنا الكسرة الظاهرة على آخره.\nالإجابة: مضاف إليه مجرور."},
+
+{cat:"نحو", q:"في جملة \"يحترم المعلمُ الطالبَ المجتهدَ\"، تُعرب كلمة (الطالبَ):", choices:["فاعل مرفوع","مفعول به منصوب","مضاف إليه مجرور"], a:1,
+ ex:"(الطالب) مفعول به للفعل (يحترم) وعلامة نصبه الفتحة، فهو منصوب.",
+ dex:"المفعول به هو من وقع عليه الفعل، ويكون دائمًا منصوبًا.\nالفعل هنا (يحترم)، والفاعل (المعلمُ)، والذي وقع عليه فعل الاحترام هو (الطالبَ)، فهو المفعول به.\nعلامة نصبه الفتحة الظاهرة على آخره.\nالإجابة: مفعول به منصوب."},
+
+{cat:"قدرات", q:"عند إلقاء عملة معدنية مرتين متتاليتين، ما احتمال ظهور وجه الكتابة في المرتين؟", choices:["1/2","1/3","1/4","1/6"], a:2,
+ ex:"احتمال ظهور وجه واحد = 1/2، وباستقلالية الحدثين يُضرب الاحتمالان: 1/2 × 1/2 = 1/4.",
+ dex:"قاعدة الاحتمال المشترك لحدثين مستقلين: احتمال (حدث1 وحدث2) = احتمال حدث1 × احتمال حدث2.\nفي كل رمية للعملة يوجد وجهان محتملان (كتابة أو صورة)، فاحتمال ظهور الكتابة في رمية واحدة = 1/2.\nالرمية الأولى مستقلة عن الثانية (لا تؤثر إحداهما في الأخرى)، لذلك نضرب: 1/2 × 1/2 = 1/4.\nالإجابة: 1/4."},
+
+{cat:"قدرات", q:"عند إلقاء حجر نرد مرة واحدة، ما احتمال ظهور عدد أولي أقل من أو يساوي 4؟", choices:["1/6","1/3","1/2","2/3"], a:1,
+ ex:"الأعداد الأولية على النرد الأقل من أو تساوي 4 هي: 2، 3 (عددان من أصل 6)، فالاحتمال = 2/6 = 1/3.",
+ dex:"قانون الاحتمال = عدد الحالات المطلوبة ÷ عدد الحالات الممكنة كلها.\nأوجه النرد كلها: 1، 2، 3، 4، 5، 6 (6 حالات ممكنة).\nالأعداد الأولية من بينها والأقل من أو تساوي 4 هي: 2، 3 فقط (لاحظ أن 1 ليس عددًا أوليًا، و4 ليس أوليًا لأنه يقبل القسمة على 2).\nعدد الحالات المطلوبة = 2.\nالاحتمال = 2/6 = 1/3.\nالإجابة: 1/3."},
+
+{cat:"قدرات", q:"أكمل التناظر اللفظي: (معلم : مدرسة) كما أن (طبيب : ...)", choices:["دواء","مستشفى","مريض","علاج"], a:1,
+ ex:"العلاقة بين الطرفين هي مكان العمل: المعلم يعمل في المدرسة، والطبيب يعمل في المستشفى.",
+ dex:"في أسئلة التناظر اللفظي نحدد أولًا نوع العلاقة بين الكلمتين الأوليين.\n(معلم : مدرسة): المعلم هو الشخص، والمدرسة هي مكان عمله، فالعلاقة (شخص : مكان عمله).\nنطبق نفس العلاقة على (طبيب): مكان عمل الطبيب هو المستشفى.\n(دواء) و(علاج) أدوات وليست مكان عمل، و(مريض) هو من يتعامل معه الطبيب وليس مكان عمله.\nالإجابة: مستشفى."},
+
+{cat:"قدرات", q:"أي الفترات التالية تحتوي على أقل عدد من الأعداد الأولية؟", choices:["من 1 إلى 10","من 20 إلى 30","من 50 إلى 60","من 90 إلى 100"], a:3,
+ ex:"1-10: (2،3،5،7)=4 أعداد. 20-30: (23،29)=2. 50-60: (53،59)=2. 90-100: (97 فقط)=1، وهي الأقل.",
+ dex:"نحصر الأعداد الأولية في كل فترة على حدة:\nمن 1 إلى 10: 2، 3، 5، 7 = 4 أعداد.\nمن 20 إلى 30: 23، 29 = 2 عدد.\nمن 50 إلى 60: 53، 59 = 2 عدد.\nمن 90 إلى 100: 97 فقط = عدد واحد.\nأقل فترة عددًا هي (90 إلى 100) بعدد أولي واحد فقط.\nالإجابة: من 90 إلى 100."},
+
+{cat:"تربوي", q:"القياس هو تحديد قيمة رقمية لظاهرة ما دون إصدار حكم عليها، أما إصدار الحكم على هذه القيمة بمقارنتها بمعيار فيُسمى:", choices:["التقويم","التقييم","التخطيط","التغذية الراجعة"], a:1,
+ ex:"التقييم هو إصدار حكم على نتيجة القياس بمقارنتها بمعيار محدد، بينما التقويم أشمل إذ يتضمن تصحيح المسار بعد الحكم.",
+ dex:"القياس: عملية وصفية تعطي رقمًا أو درجة (مثال: حصل الطالب على 15 من 20) دون حكم بجودة أو ضعف.\nالتقييم: خطوة تالية للقياس، وفيها نقارن الرقم بمعيار (مثل درجة النجاح) لنحكم: هل الأداء جيد أم لا.\nالتقويم: أشمل من التقييم، لأنه يضيف خطوة تصحيح المسار وعلاج جوانب الضعف بعد إصدار الحكم، وليس مجرد إصدار حكم.\nالسؤال هنا يتوقف عند (إصدار الحكم) فقط، وهذا هو تعريف التقييم تحديدًا.\nالإجابة: التقييم."},
+
+{cat:"تربوي", q:"عندما يشرح المعلم نفس الفكرة بأكثر من طريقة بحسب مستوى كل طالب، فإن هذا يعكس مراعاته لمبدأ:", choices:["الفروق الفردية بين المتعلمين","التقويم الختامي","الأهداف السلوكية","الإدارة الصفية"], a:0,
+ ex:"مراعاة اختلاف مستويات الطلاب وأساليب فهمهم عند الشرح هو تطبيق عملي لمبدأ الفروق الفردية.",
+ dex:"مبدأ الفروق الفردية ينص على أن الطلاب يختلفون فيما بينهم في القدرات والاستعداد وسرعة الفهم وأسلوب التعلم المفضل لديهم.\nعندما يكيّف المعلم طريقة شرحه (مثال: يشرح بالرسم لطالب، وبالمثال العملي لطالب آخر) بحسب مستوى كل طالب، فهو يستجيب لهذا الاختلاف بدلًا من التعامل مع الفصل ككتلة واحدة متجانسة.\nهذا مختلف عن التقويم الختامي (وهو تقييم في نهاية فترة دراسية) وعن الأهداف السلوكية (صياغة أهداف الدرس) وعن الإدارة الصفية (تنظيم الفصل وضبطه).\nالإجابة: الفروق الفردية بين المتعلمين."},
+
+{cat:"تربوي", q:"في اختبارات الجدارات، وجود أكثر من إجابة يمكن الدفاع عنها في نفس السؤال يعني غالبًا أن المطلوب هو:", choices:["حفظ إجابة واحدة قطعية دائمًا","الإجابة الأقرب للسياق التربوي المطروح في السؤال","اختيار أطول عبارة دائمًا","ترك السؤال دون إجابة"], a:1,
+ ex:"أسئلة الجدارات التربوية غالبًا تقيس الفهم والموقف المناسب للسياق، فتكون الإجابة الأصوب هي الأقرب لمنطق الموقف الوارد في نص السؤال، لا إجابة مطلقة واحدة.",
+ dex:"اختبارات الجدارات (الكفايات) لا تقيس حفظ معلومة واحدة صحيحة فقط، بل تقيس قدرة المرشح على تحليل موقف تربوي واختيار التصرف أو الفهم الأنسب له.\nلذلك قد تبدو أكثر من إجابة صحيحة من الناحية النظرية العامة، لكن السؤال يحدد سياقًا معينًا (نوع الطلاب، الموقف، الهدف من الدرس) يجعل إجابة واحدة هي الأقرب منطقيًا لهذا السياق تحديدًا.\nالاستراتيجية الصحيحة: نقرأ نص السؤال جيدًا لنفهم السياق، ثم نختار الإجابة التي تراعي هذا السياق بدقة، وليس أطول إجابة أو إجابة عامة نظريًا فقط.\nالإجابة: الإجابة الأقرب للسياق التربوي المطروح في السؤال."}
+
+];
+
+let order = QUESTIONS.map((_,i)=>i);
+let idx = 0;
+let score = 0;
+let answered = false;
+const catScore = {};
+
+const qNumEl=document.getElementById('qNum');
+const qTextEl=document.getElementById('qText');
+const choicesBox=document.getElementById('choicesBox');
+const explainBox=document.getElementById('explainBox');
+const detailBtn=document.getElementById('detailBtn');
+const detailBox=document.getElementById('detailBox');
+const nextBtn=document.getElementById('nextBtn');
+const skipBtn=document.getElementById('skipBtn');
+const progLbl=document.getElementById('progLbl');
+const progFill=document.getElementById('progFill');
+const scoreLbl=document.getElementById('scoreLbl');
+const catTag=document.getElementById('catTag');
+const pageNo=document.getElementById('pageNo');
+
+function render(){
+  const item = QUESTIONS[order[idx]];
+  answered = false;
+  nextBtn.disabled = true;
+  catTag.textContent = item.cat;
+  qNumEl.textContent = (idx+1)+'.';
+  qTextEl.textContent = item.q;
+  explainBox.classList.remove('show');
+  explainBox.textContent = item.ex;
+  detailBtn.classList.remove('show');
+  detailBtn.textContent = 'شرح مفصل';
+  detailBox.classList.remove('show');
+  detailBox.textContent = item.dex;
+  choicesBox.innerHTML = '';
+  item.choices.forEach((c,i)=>{
+    const b = document.createElement('button');
+    b.className='choice';
+    b.textContent=c;
+    b.onclick=()=>selectAnswer(i);
+    choicesBox.appendChild(b);
+  });
+  progLbl.textContent = 'سؤال '+(idx+1)+' من '+order.length;
+  progFill.style.width = Math.round((idx/order.length)*100)+'%';
+  scoreLbl.textContent = score+' صحيح';
+  pageNo.textContent = 'صفحة '+(idx+1)+' من '+order.length;
+}
+
+function selectAnswer(i){
+  if(answered) return;
+  answered = true;
+  const item = QUESTIONS[order[idx]];
+  const btns = choicesBox.querySelectorAll('.choice');
+  btns.forEach((b,bi)=>{
+    b.disabled = true;
+    if(bi===item.a) b.classList.add('correct');
+    else if(bi===i) b.classList.add('wrong');
+  });
+  catScore[item.cat] = catScore[item.cat] || {right:0,total:0};
+  catScore[item.cat].total++;
+  if(i===item.a){
+    score++;
+    catScore[item.cat].right++;
+  }
+  scoreLbl.textContent = score+' صحيح';
+  explainBox.classList.add('show');
+  detailBtn.classList.add('show');
+  nextBtn.disabled = false;
+  skipBtn.disabled = true;
+}
+
+detailBtn.onclick=()=>{
+  detailBox.classList.toggle('show');
+  detailBtn.textContent = detailBox.classList.contains('show') ? 'إخفاء الشرح المفصل' : 'شرح مفصل';
+};
+
+nextBtn.onclick=()=>{
+  idx++;
+  if(idx>=order.length){ showResult(); return; }
+  skipBtn.disabled=false;
+  render();
+};
+skipBtn.onclick=()=>{
+  const item = QUESTIONS[order[idx]];
+  catScore[item.cat] = catScore[item.cat] || {right:0,total:0};
+  catScore[item.cat].total++;
+  idx++;
+  if(idx>=order.length){ showResult(); return; }
+  render();
+};
+
+function showResult(){
+  document.getElementById('quizArea').style.display='none';
+  const resultArea = document.getElementById('resultArea');
+  resultArea.style.display='block';
+  pageNo.textContent = '';
+  const pct = Math.round((score/order.length)*100);
+  document.getElementById('finalPct').textContent = pct+'%';
+  const box = document.getElementById('breakdownBox');
+  box.innerHTML='';
+  Object.keys(catScore).forEach(cat=>{
+    const row = document.createElement('div');
+    row.className='brow';
+    row.innerHTML = '<span>'+cat+'</span><b>'+catScore[cat].right+' / '+catScore[cat].total+'</b>';
+    box.appendChild(row);
+  });
+}
+
+document.getElementById('retryBtn').onclick=()=>{
+  order = QUESTIONS.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  idx=0; score=0;
+  for(const k in catScore) delete catScore[k];
+  document.getElementById('resultArea').style.display='none';
+  document.getElementById('quizArea').style.display='block';
+  skipBtn.disabled=false;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
